@@ -201,6 +201,27 @@ h1 {
     box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.1);
 }
 
+.chip-input:invalid {
+    border-color: #f44336;
+}
+
+/* Анимация изменения поля ввода */
+.chip-input.changed {
+    animation: inputHighlight 0.3s ease;
+}
+
+@keyframes inputHighlight {
+    0% {
+        background-color: var(--surface);
+    }
+    50% {
+        background-color: rgba(33, 150, 243, 0.1);
+    }
+    100% {
+        background-color: var(--surface);
+    }
+}
+
 /* Результаты */
 .results {
     display: flex;
@@ -236,11 +257,29 @@ h1 {
     font-weight: 700;
     color: var(--text-primary);
     line-height: 1.2;
+    transition: transform 0.2s ease, color 0.2s ease;
 }
 
 .result-block-main .result-value {
     color: white;
     font-size: 36px;
+}
+
+/* Анимация изменения значения */
+.result-value.value-changed {
+    animation: valuePulse 0.3s ease;
+}
+
+@keyframes valuePulse {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.1);
+    }
+    100% {
+        transform: scale(1);
+    }
 }
 
 /* Кнопка сброса */

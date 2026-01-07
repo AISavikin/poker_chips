@@ -42,12 +42,21 @@ function calculateTotalRubles(totalChips, chipPriceKopecks) {
 }
 
 /**
+ * Форматирование числа с пробелами для тысяч
+ * @param {number} value - Число для форматирования
+ * @returns {string} Отформатированная строка
+ */
+function formatNumber(value) {
+    return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+}
+
+/**
  * Форматирование числа с двумя знаками после запятой
  * @param {number} value - Число для форматирования
  * @returns {string} Отформатированная строка
  */
 function formatRubles(value) {
-    return value.toFixed(2);
+    return value.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 }
 
 /**
@@ -64,6 +73,25 @@ function updateButtonsState() {
 }
 
 /**
+ * Тактильная обратная связь (вибрация) на мобильных устройствах
+ */
+function triggerHapticFeedback() {
+    if ('vibrate' in navigator) {
+        navigator.vibrate(10); // Короткая вибрация 10мс
+    }
+}
+
+/**
+ * Анимация изменения значения элемента
+ */
+function animateValueChange(element) {
+    element.classList.add('value-changed');
+    setTimeout(() => {
+        element.classList.remove('value-changed');
+    }, 300);
+}
+
+/**
  * Обновление результатов на странице
  */
 function updateResults() {
@@ -71,8 +99,12 @@ function updateResults() {
     const chipPriceKopecks = parseInt(chipPriceInput.value) || 20;
     const totalRubles = calculateTotalRubles(totalChips, chipPriceKopecks);
     
-    // Обновление отображения
-    totalChipsElement.textContent = `${totalChips} шт.`;
+    // Анимация изменения значений
+    animateValueChange(totalChipsElement);
+    animateValueChange(totalRublesElement);
+    
+    // Обновление отображения с форматированием
+    totalChipsElement.textContent = `${formatNumber(totalChips)} шт.`;
     totalRublesElement.textContent = `${formatRubles(totalRubles)} ₽`;
     
     // Обновление состояния кнопок
@@ -83,10 +115,63 @@ function updateResults() {
 }
 
 /**
+ * Валидация ввода - предотвращение отрицательных чисел
+ */
+function validateInput(input) {
+    let value = input.value;
+    // Удаляем все нецифровые символы кроме пустой строки
+    value = value.replace(/[^0-9]/g, '');
+    // Если пусто, оставляем пустым (будет установлено 0 при blur)
+    if (value === '') {
+        input.value = '';
+        return;
+    }
+    // Устанавливаем валидное значение
+    const numValue = parseInt(value) || 0;
+    input.value = Math.max(0, numValue);
+}
+
+/**
+ * Визуальная обратная связь при изменении поля ввода
+ */
+function highlightInputChange(input) {
+    input.classList.add('changed');
+    setTimeout(() => {
+        input.classList.remove('changed');
+    }, 300);
+}
+
+/**
  * Обработчик изменения полей ввода фишек
  */
-function handleChipInputChange() {
+function handleChipInputChange(e) {
+    validateInput(e.target);
+    highlightInputChange(e.target);
     updateResults();
+}
+
+/**
+ * Обработчик ввода символов (keydown) для предотвращения ввода минуса и других недопустимых символов
+ */
+function handleChipInputKeyDown(e) {
+    // Разрешаем: Backspace, Delete, Tab, Escape, Enter, стрелки
+    const allowedKeys = ['Backspace', 'Delete', 'Tab', 'Escape', 'Enter', 
+                        'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
+    
+    // Разрешаем Ctrl/Cmd комбинации (Ctrl+A, Ctrl+C, Ctrl+V и т.д.)
+    if (e.ctrlKey || e.metaKey) {
+        return;
+    }
+    
+    // Разрешаем специальные клавиши
+    if (allowedKeys.includes(e.key)) {
+        return;
+    }
+    
+    // Разрешаем только цифры
+    if (!/[0-9]/.test(e.key)) {
+        e.preventDefault();
+    }
 }
 
 /**
@@ -117,7 +202,12 @@ function handleChipInputBlur(e) {
 /**
  * Обработчик изменения стоимости фишки
  */
-function handlePriceInputChange() {
+function handlePriceInputChange(e) {
+    validateInput(e.target);
+    // Минимальное значение - 1 копейка
+    if (parseInt(e.target.value) < 1) {
+        e.target.value = '1';
+    }
     updateResults();
 }
 
@@ -131,6 +221,30 @@ function handlePriceInputFocus(e) {
 }
 
 /**
+ * Обработчик ввода символов для поля стоимости фишки
+ */
+function handlePriceInputKeyDown(e) {
+    // Разрешаем: Backspace, Delete, Tab, Escape, Enter, стрелки
+    const allowedKeys = ['Backspace', 'Delete', 'Tab', 'Escape', 'Enter', 
+                        'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
+    
+    // Разрешаем Ctrl/Cmd комбинации
+    if (e.ctrlKey || e.metaKey) {
+        return;
+    }
+    
+    // Разрешаем специальные клавиши
+    if (allowedKeys.includes(e.key)) {
+        return;
+    }
+    
+    // Разрешаем только цифры
+    if (!/[0-9]/.test(e.key)) {
+        e.preventDefault();
+    }
+}
+
+/**
  * Увеличение количества фишек на единицу
  * @param {string} chipId - ID поля ввода фишки
  */
@@ -139,6 +253,7 @@ function increaseChip(chipId) {
     if (input) {
         const currentValue = parseInt(input.value) || 0;
         input.value = currentValue + 1;
+        triggerHapticFeedback();
         updateResults();
     }
 }
@@ -153,6 +268,7 @@ function decreaseChip(chipId) {
         const currentValue = parseInt(input.value) || 0;
         const newValue = Math.max(0, currentValue - 1);
         input.value = newValue;
+        triggerHapticFeedback();
         updateResults();
     }
 }
@@ -228,6 +344,8 @@ function init() {
         input.addEventListener('input', handleChipInputChange);
         // Также обрабатываем событие change на случай, если пользователь использует стрелки
         input.addEventListener('change', handleChipInputChange);
+        // Валидация при вводе с клавиатуры
+        input.addEventListener('keydown', handleChipInputKeyDown);
         // Обработчики для улучшения UX при ручном вводе
         input.addEventListener('focus', handleChipInputFocus);
         input.addEventListener('blur', handleChipInputBlur);
@@ -236,6 +354,7 @@ function init() {
     // Обработчик для поля стоимости фишки
     chipPriceInput.addEventListener('input', handlePriceInputChange);
     chipPriceInput.addEventListener('change', handlePriceInputChange);
+    chipPriceInput.addEventListener('keydown', handlePriceInputKeyDown);
     chipPriceInput.addEventListener('focus', handlePriceInputFocus);
     
     // Обработчики для кнопок увеличения/уменьшения
