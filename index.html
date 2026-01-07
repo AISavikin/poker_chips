@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="PWA калькулятор покерных фишек для быстрого подсчета стоимости">
+    <meta name="theme-color" content="#2196F3">
+    <title>Калькулятор покерных фишек</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Калькулятор покерных фишек</h1>
+        </header>
+
+        <main>
+            <!-- Настройка стоимости фишки -->
+            <section class="settings">
+                <label for="chip-price" class="settings-label">
+                    Стоимость 1 фишки, коп.
+                </label>
+                <input 
+                    type="number" 
+                    id="chip-price" 
+                    min="1" 
+                    step="1" 
+                    value="20"
+                    class="settings-input"
+                >
+            </section>
+
+            <hr class="divider">
+
+            <!-- Поля ввода для фишек -->
+            <section class="chips-section">
+                <div class="chip-row">
+                    <div class="chip-info">
+                        <img src="icons/5.png" alt="Красная фишка" class="chip-icon" title="Красная фишка">
+                        <span class="chip-label">Красная (5)</span>
+                    </div>
+                    <div class="chip-controls">
+                        <button class="chip-btn chip-btn-decrease" data-chip="chip-red" aria-label="Уменьшить">−</button>
+                        <input 
+                            type="number" 
+                            id="chip-red" 
+                            class="chip-input" 
+                            min="0" 
+                            step="1" 
+                            value="0" 
+                            placeholder="0"
+                            data-value="5"
+                        >
+                        <button class="chip-btn chip-btn-increase" data-chip="chip-red" aria-label="Увеличить">+</button>
+                    </div>
+                </div>
+
+                <div class="chip-row">
+                    <div class="chip-info">
+                        <img src="icons/10.png" alt="Зеленая фишка" class="chip-icon" title="Зеленая фишка">
+                        <span class="chip-label">Зеленая (10)</span>
+                    </div>
+                    <div class="chip-controls">
+                        <button class="chip-btn chip-btn-decrease" data-chip="chip-green" aria-label="Уменьшить">−</button>
+                        <input 
+                            type="number" 
+                            id="chip-green" 
+                            class="chip-input" 
+                            min="0" 
+                            step="1" 
+                            value="0" 
+                            placeholder="0"
+                            data-value="10"
+                        >
+                        <button class="chip-btn chip-btn-increase" data-chip="chip-green" aria-label="Увеличить">+</button>
+                    </div>
+                </div>
+
+                <div class="chip-row">
+                    <div class="chip-info">
+                        <img src="icons/25.png" alt="Синяя фишка" class="chip-icon" title="Синяя фишка">
+                        <span class="chip-label">Синяя (25)</span>
+                    </div>
+                    <div class="chip-controls">
+                        <button class="chip-btn chip-btn-decrease" data-chip="chip-blue" aria-label="Уменьшить">−</button>
+                        <input 
+                            type="number" 
+                            id="chip-blue" 
+                            class="chip-input" 
+                            min="0" 
+                            step="1" 
+                            value="0" 
+                            placeholder="0"
+                            data-value="25"
+                        >
+                        <button class="chip-btn chip-btn-increase" data-chip="chip-blue" aria-label="Увеличить">+</button>
+                    </div>
+                </div>
+
+                <div class="chip-row">
+                    <div class="chip-info">
+                        <img src="icons/50.png" alt="Черная фишка" class="chip-icon" title="Черная фишка">
+                        <span class="chip-label">Черная (50)</span>
+                    </div>
+                    <div class="chip-controls">
+                        <button class="chip-btn chip-btn-decrease" data-chip="chip-black" aria-label="Уменьшить">−</button>
+                        <input 
+                            type="number" 
+                            id="chip-black" 
+                            class="chip-input" 
+                            min="0" 
+                            step="1" 
+                            value="0" 
+                            placeholder="0"
+                            data-value="50"
+                        >
+                        <button class="chip-btn chip-btn-increase" data-chip="chip-black" aria-label="Увеличить">+</button>
+                    </div>
+                </div>
+
+                <div class="chip-row">
+                    <div class="chip-info">
+                        <img src="icons/100.png" alt="Белая фишка" class="chip-icon" title="Белая фишка">
+                        <span class="chip-label">Белая (100)</span>
+                    </div>
+                    <div class="chip-controls">
+                        <button class="chip-btn chip-btn-decrease" data-chip="chip-white" aria-label="Уменьшить">−</button>
+                        <input 
+                            type="number" 
+                            id="chip-white" 
+                            class="chip-input" 
+                            min="0" 
+                            step="1" 
+                            value="0" 
+                            placeholder="0"
+                            data-value="100"
+                        >
+                        <button class="chip-btn chip-btn-increase" data-chip="chip-white" aria-label="Увеличить">+</button>
+                    </div>
+                </div>
+            </section>
+
+            <hr class="divider">
+
+            <!-- Результаты -->
+            <section class="results">
+                <div class="result-block">
+                    <div class="result-label">Всего фишек:</div>
+                    <div class="result-value" id="total-chips">0 шт.</div>
+                </div>
+
+                <div class="result-block result-block-main">
+                    <div class="result-label">Сумма в рублях:</div>
+                    <div class="result-value" id="total-rubles">0.00 ₽</div>
+                </div>
+            </section>
+
+            <hr class="divider">
+
+            <!-- Кнопка сброса -->
+            <section class="actions">
+                <button id="reset-btn" class="reset-button">Сбросить</button>
+            </section>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        // Регистрация Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(registration => {
+                        console.log('Service Worker зарегистрирован:', registration);
+                    })
+                    .catch(error => {
+                        console.log('Ошибка регистрации Service Worker:', error);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>
+
+
